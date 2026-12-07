@@ -10,29 +10,37 @@ Usage:
 import argparse
 import json
 import os
-import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def main():
     parser = argparse.ArgumentParser(description="Track UAASP skill usage")
     parser.add_argument("--skill", required=True, help="Skill name (e.g., autoplan)")
-    parser.add_argument("--tool", required=True, choices=["claude", "opencode", "codex", "pi"],
-                        help="AI tool that used the skill")
-    parser.add_argument("--success", required=True, choices=["true", "false"],
-                        help="Whether the skill execution succeeded")
-    parser.add_argument("--duration", required=True, type=int,
-                        help="Execution duration in milliseconds")
+    parser.add_argument(
+        "--tool",
+        required=True,
+        choices=["claude", "opencode", "codex", "pi"],
+        help="AI tool that used the skill",
+    )
+    parser.add_argument(
+        "--success",
+        required=True,
+        choices=["true", "false"],
+        help="Whether the skill execution succeeded",
+    )
+    parser.add_argument(
+        "--duration", required=True, type=int, help="Execution duration in milliseconds"
+    )
 
     args = parser.parse_args()
 
     # Build metrics record
     record = {
-        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "timestamp": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "skill_name": args.skill,
         "tool": args.tool,
         "success": args.success == "true",
-        "duration_ms": args.duration
+        "duration_ms": args.duration,
     }
 
     # Determine metrics file path (relative to project root)
@@ -47,7 +55,9 @@ def main():
     with open(metrics_path, "a") as f:
         f.write(json.dumps(record) + "\n")
 
-    print(f"Logged: {args.skill} via {args.tool} ({'success' if record['success'] else 'failure'}) in {args.duration}ms")
+    print(
+        f"Logged: {args.skill} via {args.tool} ({'success' if record['success'] else 'failure'}) in {args.duration}ms"
+    )
     print(f"Metrics file: {metrics_path}")
 
 

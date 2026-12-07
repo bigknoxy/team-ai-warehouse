@@ -6,11 +6,10 @@ Usage:
     python3 scripts/setup.py [--repo-url URL] [--target-dir DIR]
 """
 
-import os
-import sys
 import argparse
+import os
 import subprocess
-
+import sys
 
 DEFAULT_REPO_URL = "https://github.com/team/team-ai-warehouse.git"
 DEFAULT_TARGET_DIR = "team-ai-warehouse"
@@ -66,7 +65,7 @@ def main():
     init_warehouse(args.target_dir)
     sync_skills(args.target_dir)
 
-    print("")
+    print()
     print("Setup complete! Run 'python3 scripts/uaa status' to verify.")
 
 
