@@ -12,11 +12,14 @@ import tempfile
 import unittest
 
 # Add scripts/ to path so we can import validate_skill
-_SCRIPTS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'scripts'))
+_SCRIPTS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "scripts"))
 if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 import importlib.util
-_spec = importlib.util.spec_from_file_location("validate_skill", os.path.join(_SCRIPTS_DIR, "validate-skill.py"))
+
+_spec = importlib.util.spec_from_file_location(
+    "validate_skill", os.path.join(_SCRIPTS_DIR, "validate-skill.py")
+)
 _validate_skill_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_validate_skill_mod)
 validate_skill = _validate_skill_mod.validate_skill
@@ -47,7 +50,12 @@ class TestValidSkills(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             skill_dir = os.path.join(tmpdir, "my-skill")
             os.makedirs(skill_dir)
-            write_skill_md(skill_dir, name="my-skill", description="A valid skill", body="Some body text")
+            write_skill_md(
+                skill_dir,
+                name="my-skill",
+                description="A valid skill",
+                body="Some body text",
+            )
             errors, warnings = validate_skill(skill_dir)
             self.assertEqual(errors, [])
             self.assertEqual(warnings, [])
@@ -69,7 +77,7 @@ class TestInvalidSkills(unittest.TestCase):
     def test_missing_skill_md(self):
         """Directory without SKILL.md returns error."""
         with tempfile.TemporaryDirectory() as tmpdir:
-            errors, warnings = validate_skill(tmpdir)
+            errors, _warnings = validate_skill(tmpdir)
             self.assertEqual(len(errors), 1)
             self.assertIn("MISSING", errors[0])
 
@@ -89,7 +97,9 @@ class TestInvalidSkills(unittest.TestCase):
             os.makedirs(skill_dir)
             write_skill_md(skill_dir, name="test-skill", description=None)
             errors, _ = validate_skill(skill_dir)
-            self.assertTrue(any("'description'" in e and "required" in e for e in errors))
+            self.assertTrue(
+                any("'description'" in e and "required" in e for e in errors)
+            )
 
     def test_invalid_name_chars(self):
         """Name with uppercase letters should fail."""
@@ -143,7 +153,9 @@ class TestInvalidSkills(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             skill_dir = os.path.join(tmpdir, "bad--name")
             os.makedirs(skill_dir)
-            write_skill_md(skill_dir, name="bad--name", description="Consecutive hyphens")
+            write_skill_md(
+                skill_dir, name="bad--name", description="Consecutive hyphens"
+            )
             errors, _ = validate_skill(skill_dir)
             self.assertTrue(any("consecutive" in e.lower() for e in errors))
 

@@ -433,36 +433,36 @@ def cmd_contrib(args):
         print(f"ERROR: Branch '{branch_name}' already exists")
         sys.exit(1)
 
-        # Create branch
-        checkout_result = subprocess.run(['git', 'checkout', '-b', branch_name], cwd=repo_root, capture_output=True, text=True)
-        if checkout_result.returncode != 0:
-            print(f"ERROR: Failed to create branch: {checkout_result.stderr}")
-            sys.exit(1)
-        print(f"Created branch: {branch_name}")
+    # Create branch
+    checkout_result = subprocess.run(['git', 'checkout', '-b', branch_name], cwd=repo_root, capture_output=True, text=True)
+    if checkout_result.returncode != 0:
+        print(f"ERROR: Failed to create branch: {checkout_result.stderr}")
+        sys.exit(1)
+    print(f"Created branch: {branch_name}")
 
-        # Add skill changes (assumes changes are already made)
-        add_result = subprocess.run(['git', 'add', skill_path], cwd=repo_root, capture_output=True, text=True)
-        if add_result.returncode != 0:
-            print(f"ERROR: Failed to add changes: {add_result.stderr}")
-            # Cleanup branch
-            subprocess.run(['git', 'checkout', '-'], cwd=repo_root)
-            subprocess.run(['git', 'branch', '-D', branch_name], cwd=repo_root)
-            sys.exit(1)
+    # Add skill changes (assumes changes are already made)
+    add_result = subprocess.run(['git', 'add', skill_path], cwd=repo_root, capture_output=True, text=True)
+    if add_result.returncode != 0:
+        print(f"ERROR: Failed to add changes: {add_result.stderr}")
+        # Cleanup branch
+        subprocess.run(['git', 'checkout', '-'], cwd=repo_root)
+        subprocess.run(['git', 'branch', '-D', branch_name], cwd=repo_root)
+        sys.exit(1)
 
-        # Commit
-        commit_msg = f"Contrib: {skill_name} changes"
-        commit_result = subprocess.run(
-            ['git', 'commit', '-m', commit_msg],
-            capture_output=True,
-            text=True,
-            cwd=repo_root
-        )
-        if commit_result.returncode != 0:
-            print(f"ERROR: Commit failed: {commit_result.stderr}")
-            # Cleanup branch
-            subprocess.run(['git', 'checkout', '-'], cwd=repo_root)
-            subprocess.run(['git', 'branch', '-D', branch_name], cwd=repo_root)
-            sys.exit(1)
+    # Commit
+    commit_msg = f"Contrib: {skill_name} changes"
+    commit_result = subprocess.run(
+        ['git', 'commit', '-m', commit_msg],
+        capture_output=True,
+        text=True,
+        cwd=repo_root
+    )
+    if commit_result.returncode != 0:
+        print(f"ERROR: Commit failed: {commit_result.stderr}")
+        # Cleanup branch
+        subprocess.run(['git', 'checkout', '-'], cwd=repo_root)
+        subprocess.run(['git', 'branch', '-D', branch_name], cwd=repo_root)
+        sys.exit(1)
 
     # Push
     push_result = subprocess.run(
